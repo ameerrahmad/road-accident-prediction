@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Predict Accident Risk{% endblock %}
+{% block page_title %}Predict Accident Risk{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h5>Prediction inputs</h5></div>
+      {% if not model_available %}
+      <div class="alert alert-warning">The trained model artifact was not found. Run <code>python ml/train_model.py</code> and reload this page.</div>
+      {% endif %}
+      <form method="post" action="{{ url_for('prediction.submit') }}" id="predictionForm" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="latitude">Latitude</label>
+            <input class="form-control" id="latitude" name="latitude" step="any" required
+                   value="{{ prefill.latitude if prefill.latitude else 24.8607 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="longitude">Longitude</label>
+            <input class="form-control" id="longitude" name="longitude" step="any" required
+                   value="{{ prefill.longitude if prefill.longitude else 67.0011 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="weather">Weather condition</label>
+            <select class="form-select" id="weather" name="weather" required>
+              {% for opt in options.weather %}<option value="{{ opt }}" {% if prefill.weather == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="traffic_density">Traffic density</label>
+            <select class="form-select" id="traffic_density" name="traffic_density" required>
+              {% for opt in options.traffic %}<option value="{{ opt }}" {% if prefill.traffic_density == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="road_type">Road type</label>
+            <select class="form-select" id="road_type" name="road_type" required>
+              {% for opt in options.road_types %}<option value="{{ opt }}" {% if prefill.road_type == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="road_surface">Road surface</label>
+            <select class="form-select" id="road_surface" name="road_surface" required>
+              {% for opt in options.surfaces %}<option value="{{ opt }}" {% if prefill.road_surface == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="visibility">Visibility</label>
+            <select class="form-select" id="visibility" name="visibility" required>
+              {% for opt in options.visibility %}<option value="{{ opt }}" {% if prefill.visibility == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="speed_limit">Speed limit (km/h)</label>
+            <input class="form-control" type="number" id="speed_limit" name="speed_limit" min="5" max="140" required
+                   value="{{ prefill.speed_limit }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="lighting">Lighting conditions</label>
+            <select class="form-select" id="lighting" name="lighting" required>
+              {% for opt in options.lighting %}<option value="{{ opt }}" {% if prefill.lighting == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="day_of_week">Day of week</label>
+            <select class="form-select" id="day_of_week" name="day_of_week" required>
+              {% for opt in options.days %}<option value="{{ opt }}" {% if prefill.day_of_week == opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="hour">Time of day (hour 0-23)</label>
+            <input class="form-control" type="number" id="hour" name="hour" min="0" max="23" required value="{{ prefill.hour }}">
+          </div>
+          <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn btn-primary" type="submit" {% if not model_available %}disabled{% endif %}>
+              <i class="bi bi-cpu"></i> Predict risk
+            </button>
+            <button class="btn btn-outline-secondary" type="button" id="quickCheckBtn">Quick check (AJAX)</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('prediction.form') }}">Reset</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="panel-head"><h5>Pick the location on the map</h5><small class="text-muted">Click to set latitude / longitude</small></div>
+      <div id="pickMap" class="map-box"></div>
+    </div>
+  </div>
+
+  <div class="col-lg-5" id="resultColumn">
+    {% if result %}
+      {% include "partials/prediction_result.html" %}
+    {% else %}
+    <div class="panel">
+      <div class="panel-head"><h5>How this works</h5></div>
+      <p class="text-muted mb-2">A Random Forest model trained on historical accident records estimates the likely <strong>severity</strong> profile for the conditions you enter, and the historical accident density around the selected coordinates is blended into a relative risk score.</p>
+      <ul class="text-muted small mb-0">
+        <li>Risk score in the range 0 (low) to 1 (high).</li>
+        <li>Categories: green = low, orange = medium, red = high.</li>
+        <li>The score indicates relative risk, not a guarantee that an accident will or will not occur.</li>
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.__PREDICT_API__ = "{{ url_for('prediction.api_predict') }}";</script>
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+{% endblock %}

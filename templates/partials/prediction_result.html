@@ -1,0 +1,47 @@
+<div class="panel result-card">
+  <div class="panel-head"><h5>Prediction result</h5></div>
+
+  <div class="risk-badge risk-{{ result.risk_category|lower }}">
+    <div class="risk-ring" style="--p: {{ (result.risk_score * 100)|round(0)|int }};"><span>{{ '%.0f'|format(result.risk_score * 100) }}%</span></div>
+    <div>
+      <div class="risk-level">{{ result.risk_category }} risk</div>
+      <div class="risk-score">Score {{ '%.0f'|format(result.risk_score * 100) }} / 100</div>
+    </div>
+  </div>
+
+  <div class="loc-line">
+    <i class="bi bi-geo-alt-fill"></i>
+    {{ '%.4f'|format(result.latitude) }}, {{ '%.4f'|format(result.longitude) }}
+    <span class="text-muted small">({{ result.nearby_accidents }} historical accidents within ~5 km)</span>
+  </div>
+
+  <h6 class="mt-3">Severity probability profile</h6>
+  <div class="prob-row"><span>Slight</span><div class="bar"><div class="fill bg-green" style="width: {{ (result.severity_probs.Slight * 100)|round(0)|int }}%"></div></div><b>{{ '%.0f'|format(result.severity_probs.Slight * 100) }}%</b></div>
+  <div class="prob-row"><span>Serious</span><div class="bar"><div class="fill bg-orange" style="width: {{ (result.severity_probs.Serious * 100)|round(0)|int }}%"></div></div><b>{{ '%.0f'|format(result.severity_probs.Serious * 100) }}%</b></div>
+  <div class="prob-row"><span>Fatal</span><div class="bar"><div class="fill bg-red" style="width: {{ (result.severity_probs.Fatal * 100)|round(0)|int }}%"></div></div><b>{{ '%.0f'|format(result.severity_probs.Fatal * 100) }}%</b></div>
+
+  <h6 class="mt-3">Main contributing factors</h6>
+  {% if result.factors %}
+  <ul class="factor-list">
+    {% for f in result.factors %}
+    <li>
+      <span>{{ f.feature }}: <b>{{ f.value }}</b></span>
+      <span class="badge {% if f.contribution > 0 %}bg-soft-red{% else %}bg-soft-green{% endif %}">
+        {{ '+' if f.contribution > 0 else '' }}{{ '%.3f'|format(f.contribution) }} - {{ f.direction }}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="text-muted small mb-0">No single factor dominates for these conditions.</p>{% endif %}
+
+  <h6 class="mt-3">Safety recommendations</h6>
+  <ul class="rec-list">
+    {% for r in result.recommendations %}<li>{{ r }}</li>{% endfor %}
+  </ul>
+
+  <div class="model-meta">
+    Model severity score {{ '%.2f'|format(result.model_score * 100) }} &middot;
+    location history score {{ '%.2f'|format(result.location_score * 100) }}
+  </div>
+  <p class="disclaimer">{{ result.disclaimer }}</p>
+</div>

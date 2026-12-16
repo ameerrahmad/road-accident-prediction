@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-head"><h5>Accounts</h5><span class="text-muted small">{{ users|length }} users</span></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode mb-0">
+          <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Created</th><th>Last login</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td><b>{{ u.username }}</b></td>
+              <td>{{ u.email }}</td>
+              <td><span class="badge {{ 'role-admin' if u.role == 'admin' else 'role-user' }}">{{ u.role }}</span></td>
+              <td>{{ u.created_at }}</td>
+              <td>{{ u.last_login or 'never' }}</td>
+              <td class="d-flex gap-2">
+                <form method="post" action="{{ url_for('admin.change_role', uid=u.id) }}" class="d-flex gap-1">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <select class="form-select form-select-sm w-auto" name="role">
+                    <option value="user" {% if u.role == 'user' %}selected{% endif %}>user</option>
+                    <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                  </select>
+                  <button class="btn btn-sm btn-outline-primary" type="submit">Set</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}"
+                      onsubmit="return confirm('Delete account {{ u.username }}?');">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit" {% if u.username == current_user['username'] %}disabled{% endif %}>Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="panel-head"><h5>Recent activity log</h5></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode mb-0">
+          <thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+          <tbody>
+            {% for l in logs %}
+            <tr><td>{{ l.created_at }}</td><td>{{ l.username }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td><td>{{ l.ip_address }}</td></tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No activity recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-head"><h5>Add a new user</h5></div>
+      <form method="post" action="{{ url_for('admin.add_user') }}" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="mb-2"><label class="form-label small" for="username">Username</label>
+          <input class="form-control" id="username" name="username" required></div>
+        <div class="mb-2"><label class="form-label small" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email" required></div>
+        <div class="mb-2"><label class="form-label small" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" minlength="6" required></div>
+        <div class="mb-2"><label class="form-label small" for="confirm_password">Confirm password</label>
+          <input class="form-control" type="password" id="confirm_password" name="confirm_password" required></div>
+        <div class="mb-3"><label class="form-label small" for="role">Role</label>
+          <select class="form-select" id="role" name="role">
+            <option value="user">Standard user</option>
+            <option value="admin">Administrator</option>
+          </select></div>
+        <button class="btn btn-primary w-100" type="submit">Create account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

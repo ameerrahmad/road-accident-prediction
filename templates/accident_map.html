@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Accident Risk Map{% endblock %}
+{% block page_title %}Accident Risk Map{% endblock %}
+
+{% block content %}
+<div class="panel mb-3">
+  <div class="panel-head">
+    <h5>Interactive risk map</h5>
+    <div class="d-flex gap-2 align-items-center flex-wrap map-controls">
+      <label class="small text-muted mb-0">Severity filter</label>
+      <select class="form-select form-select-sm w-auto" id="severityFilter">
+        <option value="">All severities</option>
+        <option value="Slight">Slight</option>
+        <option value="Serious">Serious</option>
+        <option value="Fatal">Fatal</option>
+      </select>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="toggleAccidents" checked>
+        <label class="form-check-label small" for="toggleAccidents">Accidents</label>
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="toggleHeat" checked>
+        <label class="form-check-label small" for="toggleHeat">Heatmap</label>
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="toggleZones">
+        <label class="form-check-label small" for="toggleZones">High-risk zones</label>
+      </div>
+    </div>
+  </div>
+  <div id="riskMap" class="map-box map-large"></div>
+  <div class="map-legend">
+    <span><i class="dot bg-green"></i> Slight</span>
+    <span><i class="dot bg-orange"></i> Serious</span>
+    <span><i class="dot bg-red"></i> Fatal / high risk</span>
+    <span class="text-muted small">Click any marker for details, then predict risk for that exact location.</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.__MAP_API__ = "{{ url_for('map_routes.api_accidents') }}";
+window.__ZONES_API__ = "{{ url_for('map_routes.api_zones') }}";
+window.__HEAT_API__ = "{{ url_for('map_routes.api_heatmap') }}";</script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

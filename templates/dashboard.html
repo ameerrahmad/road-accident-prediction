@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <span class="stat-icon bg-soft-blue"><i class="bi bi-exclamation-octagon"></i></span>
+      <div><div class="stat-value">{{ stats.total_accidents }}</div><div class="stat-label">Recorded accidents</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card danger">
+      <span class="stat-icon bg-soft-red"><i class="bi bi-geo-alt"></i></span>
+      <div><div class="stat-value">{{ stats.high_risk_locations }}</div><div class="stat-label">High-risk locations</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <span class="stat-icon bg-soft-green"><i class="bi bi-lightning-charge"></i></span>
+      <div><div class="stat-value">{{ stats.total_predictions }}</div><div class="stat-label">Risk predictions run</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <span class="stat-icon bg-soft-orange"><i class="bi bi-people"></i></span>
+      <div><div class="stat-value">{{ stats.total_users }}</div><div class="stat-label">Registered users</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h5>Monthly accident trend</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h5>Accident severity distribution</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="severityChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Accidents by hour of day</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="hourlyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Weather-related accidents</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="weatherChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h5>Most accident-prone locations</h5></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode mb-0">
+          <thead><tr><th>Latitude</th><th>Longitude</th><th>Accidents</th><th>Fatal</th><th>Risk</th></tr></thead>
+          <tbody id="topLocationsBody"><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h5>Risk distribution charts</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="predictionRiskChart"></canvas></div>
+      <p class="text-muted small mt-2 mb-0">Latest accident record: {{ stats.latest_accident or 'n/a' }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Analytics &amp; Reports{% endblock %}
+{% block page_title %}Analytics &amp; Reports{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><span class="stat-icon bg-soft-blue"><i class="bi bi-bar-chart"></i></span>
+      <div><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Accidents analysed</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card danger"><span class="stat-icon bg-soft-red"><i class="bi bi-heartbreak"></i></span>
+      <div><div class="stat-value">{{ stats.fatal }}</div><div class="stat-label">Fatal accidents</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card warning"><span class="stat-icon bg-soft-orange"><i class="bi bi-bandaid"></i></span>
+      <div><div class="stat-value">{{ stats.serious }}</div><div class="stat-label">Serious accidents</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><span class="stat-icon bg-soft-green"><i class="bi bi-clipboard2-data"></i></span>
+      <div><div class="stat-value">{{ predictions.count }}</div><div class="stat-label">Predictions run (avg score {{ predictions.avg_score }})</div></div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-head"><h5>Monthly accident trends by severity</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="monthlySeverityChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-head"><h5>Road surface conditions</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="surfaceChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Accidents by road type</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="roadTypeChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Lighting conditions</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="lightingChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Day of week distribution</h5></div>
+      <div class="chart-wrap chart-wrap-md"><canvas id="dayChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Weather impact analysis</h5></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode mb-0">
+          <thead><tr><th>Weather</th><th>Accidents</th><th>Serious</th><th>Fatal</th><th>Avg severity</th></tr></thead>
+          <tbody id="weatherSeverityBody"><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="panel">
+      <div class="panel-head"><h5>Highest risk zones</h5></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode mb-0">
+          <thead><tr><th>Latitude</th><th>Longitude</th><th>Accidents</th><th>Fatal</th><th>Risk category</th><th></th></tr></thead>
+          <tbody id="topZonesBody"><tr><td colspan="6" class="text-muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.__ANALYTICS_URL__ = "{{ url_for('analytics.index') }}";</script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

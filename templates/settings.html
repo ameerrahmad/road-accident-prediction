@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Profile</h5></div>
+      <ul class="summary-list">
+        <li><span>Username</span><b>{{ user.username }}</b></li>
+        <li><span>Email</span><b>{{ user.email }}</b></li>
+        <li><span>Role</span><b>{{ user.role }}</b></li>
+        <li><span>Member since</span><b>{{ user.created_at }}</b></li>
+        <li><span>Last login</span><b>{{ user.last_login or 'now' }}</b></li>
+      </ul>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="panel-head"><h5>Change password</h5></div>
+      <form method="post" action="{{ url_for('admin.change_password') }}" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="mb-2"><label class="form-label small" for="current_password">Current password</label>
+          <input class="form-control" type="password" id="current_password" name="current_password" required></div>
+        <div class="mb-2"><label class="form-label small" for="new_password">New password</label>
+          <input class="form-control" type="password" id="new_password" name="new_password" minlength="6" required></div>
+        <div class="mb-3"><label class="form-label small" for="confirm_password">Confirm new password</label>
+          <input class="form-control" type="password" id="confirm_password" name="confirm_password" required></div>
+        <button class="btn btn-primary" type="submit">Update password</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Your recent predictions</h5></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode mb-0">
+          <thead><tr><th>When</th><th>Coordinates</th><th>Score</th><th>Category</th></tr></thead>
+          <tbody>
+            {% for p in recent %}
+            <tr>
+              <td>{{ p.created_at }}</td>
+              <td>{{ '%.4f'|format(p.latitude) }}, {{ '%.4f'|format(p.longitude) }}</td>
+              <td>{{ '%.0f'|format(p.risk_score * 100) }}/100</td>
+              <td><span class="badge severity-{{ p.risk_category|lower }}">{{ p.risk_category }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-muted">No predictions yet - run one from the Predict Accident Risk page.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="panel-head"><h5>System information</h5></div>
+      <ul class="summary-list">
+        <li><span>Application</span><b>Road Accident Risk Prediction System</b></li>
+        <li><span>Model</span><b>Random Forest severity classifier</b></li>
+        <li><span>Database</span><b>SQLite (road_safety.db)</b></li>
+        <li><span>Maps</span><b>Leaflet + OpenStreetMap</b></li>
+      </ul>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-box-arrow-right"></i> Log out of this account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

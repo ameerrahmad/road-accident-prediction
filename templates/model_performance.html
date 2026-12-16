@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Model Performance{% endblock %}
+{% block page_title %}Model Performance{% endblock %}
+
+{% block content %}
+{% if not metrics %}
+<div class="panel">
+  <div class="panel-head"><h5>Model artifact</h5></div>
+  <div class="alert alert-warning mb-0">
+    No evaluation metrics found. Train the model with <code>python ml/train_model.py</code>
+    (or <code>python ml/evaluate.py</code> to refresh this report) and reload this page.
+  </div>
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><span class="stat-icon bg-soft-blue"><i class="bi bi-bullseye"></i></span>
+      <div><div class="stat-value">{{ '%.1f'|format(metrics.accuracy * 100) }}%</div><div class="stat-label">Accuracy</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><span class="stat-icon bg-soft-green"><i class="bi bi-sliders"></i></span>
+      <div><div class="stat-value">{{ '%.3f'|format(metrics.macro_f1) }}</div><div class="stat-label">Macro F1</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><span class="stat-icon bg-soft-orange"><i class="bi bi-graph-up"></i></span>
+      <div><div class="stat-value">{{ metrics.roc_auc_macro_ovr if metrics.roc_auc_macro_ovr else 'n/a' }}</div><div class="stat-label">ROC-AUC (macro OvR)</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><span class="stat-icon bg-soft-blue"><i class="bi bi-database"></i></span>
+      <div><div class="stat-value">{{ metrics.n_samples }}</div><div class="stat-label">Training samples</div></div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Feature importance (top 15)</h5></div>
+      <div class="chart-wrap chart-wrap-lg"><canvas id="featureImportanceChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h5>Per-class precision / recall / F1</h5></div>
+      <div class="chart-wrap chart-wrap-lg"><canvas id="perClassChart"></canvas></div>
+      <div class="model-meta mt-2">
+        Class balance - Slight: {{ metrics.class_distribution.Slight }},
+        Serious: {{ metrics.class_distribution.Serious }},
+        Fatal: {{ metrics.class_distribution.Fatal }} (class_weight='balanced' applied)
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h5>Confusion matrix (test split, rows = true, columns = predicted)</h5></div>
+      <div class="table-responsive">
+        <table class="table table-dark-mode text-center mb-0" id="confusionTable">
+          <thead><tr><th></th>{% for l in metrics.labels %}<th>{{ l }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in metrics.confusion_matrix %}
+            <tr>
+              <th>{{ metrics.labels[loop.index0] }}</th>
+              {% set row_idx = loop.index %}{% for cell in row %}<td class="{% if loop.index == row_idx %}cm-diag{% endif %}">{{ cell }}</td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h5>Training summary</h5></div>
+      <ul class="summary-list">
+        <li><span>Algorithm</span><b>{{ metrics.model }}</b></li>
+        <li><span>Dataset</span><b>{{ metrics.dataset }}</b></li>
+        <li><span>Train / test rows</span><b>{{ metrics.n_train }} / {{ metrics.n_test }}</b></li>
+        <li><span>Trained at</span><b>{{ metrics.trained_at }}</b></li>
+        <li><span>Model file</span><b>{{ model_path }}</b></li>
+        <li><span>Metrics file</span><b>models/metrics.json</b></li>
+      </ul>
+      <p class="text-muted small">The model predicts accident <b>severity</b> conditioned on environmental inputs. Risk scores shown in the prediction module are relative severity-condition scores blended with local accident history, not calibrated accident probabilities.</p>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>window.__METRICS__ = {{ metrics|tojson }};</script>
+<script src="{{ url_for('static', filename='js/model_performance.js') }}"></script>
+{% endblock %}

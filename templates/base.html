@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Road Accident Risk Prediction{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <i class="bi bi-signpost-split-fill"></i>
+      <div>
+        <strong>RoadRisk</strong>
+        <small>Safety Analytics</small>
+      </div>
+    </div>
+    <nav class="nav-menu">
+      <a href="{{ url_for('dashboard.home') }}" class="nav-link {% if request.endpoint == 'dashboard.home' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{{ url_for('prediction.form') }}" class="nav-link {% if request.endpoint == 'prediction.form' or request.endpoint == 'prediction.submit' %}active{% endif %}"><i class="bi bi-clipboard2-pulse"></i> Predict Accident Risk</a>
+      <a href="{{ url_for('map_routes.accident_map') }}" class="nav-link {% if request.endpoint == 'map_routes.accident_map' %}active{% endif %}"><i class="bi bi-map"></i> Accident Risk Map</a>
+      <a href="{{ url_for('history.index') }}" class="nav-link {% if request.endpoint == 'history.index' %}active{% endif %}"><i class="bi bi-clock-history"></i> Accident History</a>
+      <a href="{{ url_for('analytics.index') }}" class="nav-link {% if request.endpoint == 'analytics.index' %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i> Analytics &amp; Reports</a>
+      <a href="{{ url_for('model_performance.index') }}" class="nav-link {% if request.endpoint == 'model_performance.index' %}active{% endif %}"><i class="bi bi-cpu"></i> Model Performance</a>
+      {% if current_user and current_user['role'] == 'admin' %}
+      <a href="{{ url_for('admin.users') }}" class="nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}"><i class="bi bi-people"></i> User Management</a>
+      {% endif %}
+      <a href="{{ url_for('admin.settings') }}" class="nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}"><i class="bi bi-gear"></i> Settings</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button type="submit" class="nav-link logout"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </form>
+    </nav>
+    <div class="sidebar-foot">ML-powered road safety intelligence</div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="hamburger d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+      <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="user-chip">
+        <i class="bi bi-person-circle"></i>
+        <span>{{ current_user['username'] if current_user else 'Guest' }}</span>
+        <span class="badge role-badge">{{ current_user['role'] if current_user else '' }}</span>
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
